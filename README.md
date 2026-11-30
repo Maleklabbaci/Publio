@@ -1,22 +1,15 @@
 # Publio
 
-Version préparée pour un essai personnel privé sur Cloudflare. Elle n'est pas prête pour les clients : utilise uniquement des données fictives et des mots de passe qui ne servent nulle part ailleurs. Ne connecte pas de comptes sociaux réels. Les réseaux, publications, paiements, vérification et récupération par email ne sont pas encore opérationnels. Les pages d'accueil restent publiques.
+## Montrer l'interface sur ton lien Cloudflare
 
-## Installation
+Ce dossier remplace l'écran d'accès privé par un **aperçu visuel sans code**, sur ton adresse Cloudflare existante. Aucun compte réel n'est créé : l'inscription mène à l'interface de démonstration. Ne pas saisir de vrais identifiants ni de données personnelles. Réseaux, publications, paiements et emails ne sont pas actifs.
 
-1. Dans Cloudflare : **Workers & Pages → publio → Settings → Variables and Secrets → Add**. Type : **Secret**. Nom : `PUBLIO_CODE_PRIVE`. Valeur : un code aléatoire d'au moins 32 caractères créé par ton gestionnaire de mots de passe. Ne mets jamais ce code sur GitHub et ne l'envoie à personne. Enregistre et déploie le changement si Cloudflare le demande.
-2. Décompresse le ZIP. Place le **contenu du dossier Publio** à la racine de ton dépôt GitHub `Maleklabbaci/Publio`, en conservant les dossiers et en remplaçant les fichiers de même nom. Le ZIP lui-même ne doit pas être envoyé tel quel : GitHub ne le décompresse pas. Attends le déploiement automatique.
-3. Dans Cloudflare, vérifie **Settings → Builds** :
+1. Décompresse l'archive. Ouvre le dossier `Publio` et dépose **son contenu**, en conservant les sous-dossiers, à la racine du dépôt GitHub `Maleklabbaci/Publio`. Remplace les fichiers de même nom. Ne téléverse pas le ZIP lui-même.
+2. Dans Cloudflare, vérifie pour le Worker `publio` :
    - Build command : `node preparer-apercu-cloudflare.js`
    - Deploy command : `npx wrangler deploy`
-4. Ouvre ton site, choisis Inscription et saisis ton code privé. Crée un compte fictif, puis essaie la connexion et l'interface.
+3. Attends la réussite du déploiement, puis ouvre `https://publio.marcolabbaci.workers.dev/inscription` ou `https://publio.marcolabbaci.workers.dev/app`. Aucun code privé n'est demandé. Si la page ancienne reste affichée, actualise ou ouvre une fenêtre privée.
 
-Le bucket R2 privé existant `publio-prive` est lié par la configuration ; aucune clé API R2 n'est nécessaire. Les données sont rangées sous `publio-prive-v1/`. R2 peut facturer les dépassements. Pas de sauvegarde automatique ni de nettoyage automatique complet. Ne considère pas ces comptes comme des comptes définitifs.
+La variable `PUBLIO_CODE_PRIVE` n'est pas utilisée par cet aperçu : il n'est pas nécessaire de créer un code. Les changements ne sont pas en ligne avant ton déploiement. Le parcours a été vérifié localement mais pas sur ton compte Cloudflare. Cette version n'est pas une plateforme prête à recevoir des clients ou leurs informations.
 
-## Vérifications et limites
-
-L'inscription en quatre étapes, la connexion, la déconnexion, les doublons et la limitation des tentatives ont été vérifiés localement, pas sur ton vrai compte Cloudflare. Le code privé protège l'espace client. Les limites anti-abus sur IP et compte sont expérimentales et peuvent bloquer temporairement un compte : elles ne remplacent pas une protection complète ni un audit de sécurité.
-
-Il n'y a pas encore de vérification d'adresse email ni de récupération de mot de passe : ne pas utiliser de compte réel ou client. Le hachage de mot de passe est un compromis spécifique à l'essai Cloudflare et n'est pas suffisant pour le lancement. Si l'inscription ou la connexion échoue avec l'erreur 1102, la limite CPU du forfait Workers gratuit peut en être la cause : ne change pas d'offre sans vérifier les coûts, et relève l'erreur. Ne pas lancer commercialement en l'état.
-
-Les conditions d'utilisation des photos et logos sont indiquées dans `serveur/PHOTOS-SOURCES.md`, `serveur/ICONES-SOURCES.md` et `serveur/logos-reseaux/SOURCES.md`.
+Le code des autres parties du projet reste dans les dossiers `serveur/`, `cloudflare/` et `legal/` pour la suite. Le Worker de cet aperçu ne les active pas. Les photos et logos sont accompagnés de leurs fichiers de sources.

@@ -2,15 +2,5 @@
   "name": "publio",
   "main": "worker.mjs",
   "compatibility_date": "2026-11-20",
-  "assets": {
-    "directory": "./publio-apercu",
-    "binding": "ASSETS",
-    "run_worker_first": true
-  },
-  "r2_buckets": [
-    {
-      "binding": "PUBLIO_R2",
-      "bucket_name": "publio-prive"
-    }
-  ]
+  "assets": { "directory": "./publio-apercu", "binding": "ASSETS", "run_worker_first": true }
 }
