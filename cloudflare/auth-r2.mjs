@@ -2,7 +2,8 @@
  * Ne pas déployer avant protections anti-abus, vérification mail, reprise et audit.
  */
 const enc = new TextEncoder();
-const iterations = 600000;
+// Limite PBKDF2 du runtime Cloudflare ; trop faible pour une mise en production client.
+const iterations = 100000;
 const dureeSessionMs = 24 * 60 * 60 * 1000;
 const hex = b => Array.from(new Uint8Array(b), x=>x.toString(16).padStart(2,'0')).join('');
 const randomHex = n => hex(crypto.getRandomValues(new Uint8Array(n)));
@@ -22,8 +23,8 @@ function egal(a,b){
   let difference=0;for(let i=0;i<a.length;i++)difference |= a.charCodeAt(i)^b.charCodeAt(i);
   return difference===0;
 }
-const cleCompte = async email => 'auth/comptes/'+await sha256(email)+'.json';
-const cleSession = async jeton => 'auth/sessions/'+await sha256(jeton)+'.json';
+const cleCompte = async email => 'publio-prive-v1/auth/comptes/'+await sha256(email)+'.json';
+const cleSession = async jeton => 'publio-prive-v1/auth/sessions/'+await sha256(jeton)+'.json';
 async function objetJson(bucket,cle){
   const obj=await bucket.get(cle);
   if(!obj)return null;
@@ -40,7 +41,7 @@ export async function creerCompte(bucket, {nom,email,motDePasse}){
   email=normaliserEmail(email); verifierDonnees(nom,email,motDePasse);
   const salt=randomHex(16), compte={version:1,id:'u-'+randomHex(16),nom:nom.trim(),email,salt,iterations,hash:await hashMdp(motDePasse,salt),cree:new Date().toISOString()};
   const cree=await creerSiAbsent(bucket,await cleCompte(email),compte);
-  return cree ? {ok:true,id:compte.id} : {ok:false,existe:true};
+  return cree ? {ok:true,id:compte.id,nom:compte.nom,email:compte.email} : {ok:false,existe:true};
 }
 export async function verifierConnexion(bucket,email,motDePasse){
   email=normaliserEmail(email);

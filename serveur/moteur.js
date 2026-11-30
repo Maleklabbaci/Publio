@@ -2392,7 +2392,10 @@ async function route(req, res){
   const RESSOURCES_PUBLIQUES = new Set([
     '/publio-favicon.svg', '/login-photo.jpg', '/inscription-photo.jpg',
     '/final-abstract.jpg',
-    '/coworking-v2-1.jpg', '/coworking-v2-2.jpg', '/coworking-v2-3.jpg'
+    '/coworking-v2-1.jpg', '/coworking-v2-2.jpg', '/coworking-v2-3.jpg',
+    '/coworking-1.jpg', '/coworking-2.jpg', '/coworking-3.jpg',
+    '/hero-1.mp4', '/hero-2.mp4', '/hero-3.mp4', '/hero-4.mp4',
+    '/hero-poster-1.jpg', '/hero-poster-2.jpg', '/hero-poster-3.jpg', '/hero-poster-4.jpg'
   ]);
   if ((req.method === 'GET' || req.method === 'HEAD') && RESSOURCES_PUBLIQUES.has(chemin)){
     const f = path.join(DOSSIER, chemin.slice(1));

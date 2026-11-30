@@ -4,7 +4,7 @@ const MAX_OCTETS = 1024 * 1024;
 const slugOk = x => typeof x === 'string' && /^[a-z0-9][a-z0-9-]{1,63}$/.test(x);
 export function cleProjet(compte, projet){
   if (!slugOk(compte) || !slugOk(projet)) throw new Error('Contexte de projet invalide');
-  return `comptes/${compte}/projets/${projet}/donnees.json`;
+  return `publio-prive-v1/comptes/${compte}/projets/${projet}/donnees.json`;
 }
 export async function lireProjet(bucket, compte, projet){
   const objet = await bucket.get(cleProjet(compte, projet));
@@ -20,7 +20,9 @@ export async function ecrireProjet(bucket, compte, projet, donnees, revision){
   const key = cleProjet(compte, projet);
   if (!donnees || typeof donnees !== 'object' || Array.isArray(donnees)) throw new Error('Données du projet invalides');
   if (revision !== null && (typeof revision !== 'string' || !/^[a-f0-9]{32}$/i.test(revision))) throw new Error('Révision invalide');
-  const texte = JSON.stringify(donnees);
+  // Une révision aléatoire évite qu'un retour à des données identiques
+  // réutilise le même ETag après une modification concurrente (ABA).
+  const texte = JSON.stringify({...donnees, _publioRevision:crypto.randomUUID()});
   if (new TextEncoder().encode(texte).length > MAX_OCTETS) throw new Error('Données du projet trop volumineuses');
   const headers = new Headers();
   if (revision === null) headers.set('If-None-Match', '*');

@@ -1,67 +1,18 @@
-> **Chantier Cloudflare non déployable :** voir `LIRE-EN-PREMIER-CHANTIER.md`. Aucun vrai compte client ne doit utiliser ce code en ligne.
-
 # Publio
 
-Projet en cours : landing et pages publiques, interface client, moteur Node.js, base des automatisations et compte local de test.
+Version préparée pour un essai personnel privé sur Cloudflare. Elle n'est pas prête pour les clients : utilise uniquement des données fictives et des mots de passe qui ne servent nulle part ailleurs. Ne connecte pas de comptes sociaux réels. Les réseaux, publications, paiements, vérification et récupération par email ne sont pas encore opérationnels. Les pages d'accueil restent publiques.
 
-**Pas prêt pour une mise en production.** Les connexions aux réseaux sociaux, la publication programmée, l’exécution réelle des automatisations, les statistiques réelles, la boîte de réception réelle et les paiements restent en préparation ou soumis à permissions et tests. Les données et écrans de démonstration ne sont pas des résultats réels. Les pages juridiques sont provisoires.
+## Installation
 
-## Ce que contient ce ZIP
+1. Dans Cloudflare : **Workers & Pages → publio → Settings → Variables and Secrets → Add**. Type : **Secret**. Nom : `PUBLIO_CODE_PRIVE`. Valeur : un code aléatoire d'au moins 32 caractères créé par ton gestionnaire de mots de passe. Ne mets jamais ce code sur GitHub. Enregistre et déploie le changement si Cloudflare le demande.
+2. Décompresse le ZIP. Place le **contenu du dossier Publio** à la racine de ton dépôt GitHub `Maleklabbaci/Publio`, en conservant les dossiers et en remplaçant les fichiers de même nom. Le ZIP lui-même ne doit pas être envoyé tel quel : GitHub ne le décompresse pas. Attends le déploiement automatique.
+3. Dans Cloudflare, vérifie **Settings → Builds** :
+   - Build command : `node preparer-apercu-cloudflare.js`
+   - Deploy command : `npx wrangler deploy`
+4. Ouvre ton site, choisis Inscription et saisis ton code privé. Crée un compte fictif, puis essaie la connexion et l'interface.
 
-- `serveur/` : code de l’application, pages HTML, images utilisées, logos, scripts et tests.
-- `legal/` : pages juridiques provisoires utilisées par le serveur.
-- `compte-test.js` : démarrage d’une instance locale séparée pour tester le compte fictif.
-- `apercu-landing.js` : aperçu des pages publiques sans API.
-- `.gitignore` : exclusions des données locales et secrets.
+Le bucket R2 privé existant `publio-prive` est lié par la configuration ; aucune clé API R2 n'est nécessaire. Les données sont rangées sous `publio-prive-v1/`. R2 peut facturer les dépassements. Pas de sauvegarde automatique ni de nettoyage automatique complet. Ne considère pas ces comptes comme des comptes définitifs.
 
-Les anciennes vidéos du hero, fichiers de création, captures, secrets, bases, journaux, sauvegardes et données clientes ne sont pas inclus. Le ZIP ne constitue **pas une sauvegarde des données**. Les fonctionnalités non terminées restent présentes comme chantier : ne pas les confondre avec des fichiers parasites.
+Le parcours a été vérifié en local, pas sur ton compte Cloudflare. Le code privé protège l'espace client, mais ce prototype n'a pas subi d'audit de sécurité. Si l'inscription ou la connexion échoue avec l'erreur 1102, la limite CPU du forfait Workers gratuit peut en être la cause : ne change pas d'offre sans vérifier les coûts, et relève l'erreur. Ne pas lancer commercialement en l'état.
 
-## Tester le compte localement
-
-Avec Node.js 20 ou plus, dans le dossier décompressé :
-
-```sh
-node compte-test.js
-```
-
-Sur la même machine, ouvre `http://127.0.0.1:4405/connexion-client`.
-
-- Email : `test@publio.test`
-- Mot de passe : `PublioTest2026!`
-
-La commande crée une instance et des données fictives dans `.publio-test/`, séparées des données normales ; le dossier est ignoré par Git. Le compte représente une **Agence fictive**, sans réseau connecté ni paiement réel. Stopper le serveur avec `Ctrl+C`. La commande écoute uniquement en local par défaut ; ne pas utiliser ce compte ou ses identifiants en production, et ne pas y mettre de données personnelles. `--apercu` expose l’instance sur le réseau et doit être réservé à un environnement de démonstration isolé.
-
-## Voir uniquement les pages publiques
-
-```sh
-node apercu-landing.js
-```
-
-Ouvre `http://127.0.0.1:4400`. Cet aperçu montre les pages et formulaires, mais désactive l’authentification et les API.
-
-Les pages `/produit`, `/demarrer`, `/packs` et `/faq` sont générées avec :
-
-```sh
-node serveur/generer-pages-publiques.js
-```
-
-Relance cette commande après modification du style ou de la navigation de `serveur/landing.html`, ou du générateur.
-
-## Vérifications
-
-```sh
-cd serveur
-node test.js
-node tests/pages-publiques.test.js
-node tests/gestion-stockage.test.js
-node tests/sauvegarde-complete.test.js
-node tests/verrou-sauvegarde.test.js
-```
-
-Ces tests ne remplacent pas un audit de sécurité, une validation des réseaux ou des paiements. Avant tout lancement : configuration, sécurité, HTTPS, hébergement, sauvegardes, droits et documents juridiques doivent être vérifiés.
-
-## Téléverser sur GitHub
-
-Décompresse d’abord le ZIP, puis téléverse **son contenu** dans le dépôt en conservant les dossiers. GitHub ne décompresse pas automatiquement un ZIP téléversé comme fichier. Vérifie que les fichiers cachés comme `.gitignore` sont aussi inclus. Ne publie pas de mots de passe personnels, clés API, bases clients ou sauvegardes. Le compte fictif est réservé au test local et ne doit pas être activé en production.
-
-Les logos des réseaux et photos ont des conditions d’utilisation : consulter `serveur/logos-reseaux/SOURCES.md`, `serveur/PHOTOS-SOURCES.md` et `serveur/ICONES-SOURCES.md`, puis vérifier les droits avant lancement.
+Les conditions d'utilisation des photos et logos sont indiquées dans `serveur/PHOTOS-SOURCES.md`, `serveur/ICONES-SOURCES.md` et `serveur/logos-reseaux/SOURCES.md`.
