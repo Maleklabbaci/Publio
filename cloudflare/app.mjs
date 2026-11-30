@@ -39,22 +39,28 @@ export default {async fetch(req,env){
    html=html.replace('</body>','<div style="position:fixed;bottom:5px;right:5px;z-index:999999;background:#302147;color:#fff;padding:5px 9px;font:12px sans-serif;border-radius:6px">TEST PRIVÉ · PAS DE DONNÉES RÉELLES</div></body>');
    return new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
   }
-  if(['/api/inscription','/api/connexion-client'].includes(u.pathname)&&write){
+  if(['/api/inscription','/api/connexion-client','/api/deconnexion-client','/api/deconnexion'].includes(u.pathname)&&req.method!=='POST')return err('Méthode non disponible.',405);
+  if(['/api/inscription','/api/connexion-client'].includes(u.pathname)&&req.method==='POST'){
    const ip=req.headers.get('CF-Connecting-IP');
    if(!ip)return err('Requête non autorisée.',403);
-   const limite=u.pathname==='/api/inscription'?30:60;
-   const verif=await autoriser(env.PUBLIO_R2,{scope:u.pathname==='/api/inscription'?'inscription':'connexion',sujet:ip,limite,fenetreMs:60000});
+   const signup=u.pathname==='/api/inscription';
+   const verif=await autoriser(env.PUBLIO_R2,{scope:signup?'inscription-ip':'connexion-ip',sujet:ip,limite:signup?10:20,fenetreMs:signup?3600000:900000});
    if(!verif.ok)return json({ok:false,erreur:'Trop de tentatives. Réessaie plus tard.'},429,{'Retry-After':String(verif.retryAfter)});
   }
-  if(u.pathname==='/api/inscription'&&write){
+  if(u.pathname==='/api/inscription'&&req.method==='POST'){
    let b;try{b=await corps(req)}catch(e){return err(e.message,400)}
    let c;try{c=await creerCompte(env.PUBLIO_R2,{nom:b.nom,email:b.email,motDePasse:b.mot_de_passe})}catch(e){if(/invalide/.test(e.message))return err('Vérifie les informations saisies.',400);throw e}
    if(!c.ok)return err('Un compte existe déjà avec cet email.',409);
    const s=await creerSession(env.PUBLIO_R2,c);
    return json({ok:true},200,{'Set-Cookie':cookie(s.jeton,86400,u.protocol==='https:')});
   }
-  if(u.pathname==='/api/connexion-client'&&write){
+  if(u.pathname==='/api/connexion-client'&&req.method==='POST'){
    let b;try{b=await corps(req)}catch(e){return err(e.message,400)}
+   const email=typeof b.email==='string'?b.email.trim().toLowerCase():'';
+   if(email.length>254)return err('Email ou mot de passe incorrect.',401);
+   if(email){const limite=await autoriser(env.PUBLIO_R2,{scope:'connexion-compte',sujet:email,limite:10,fenetreMs:900000});
+    if(!limite.ok)return json({ok:false,erreur:'Trop de tentatives. Réessaie plus tard.'},429,{'Retry-After':String(limite.retryAfter)});
+   }
    const compte=await verifierConnexion(env.PUBLIO_R2,b.email,b.mot_de_passe);
    if(!compte)return err('Email ou mot de passe incorrect.',401);
    const s=await creerSession(env.PUBLIO_R2,compte);
@@ -139,7 +145,7 @@ export default {async fetch(req,env){
    }
    return err('Méthode non disponible.',405);
   }
-  if((u.pathname==='/api/deconnexion-client'||u.pathname==='/api/deconnexion')&&write){
+  if((u.pathname==='/api/deconnexion-client'||u.pathname==='/api/deconnexion')&&req.method==='POST'){
    await supprimerSession(env.PUBLIO_R2,jetonCookie(req));
    return json({ok:true},200,{'Set-Cookie':cookie('',0,u.protocol==='https:')});
   }

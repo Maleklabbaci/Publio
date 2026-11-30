@@ -221,7 +221,7 @@ const LOGIN_PAGE = `<!DOCTYPE html>
       <button type="submit" class="cta" id="btn-connexion">Se connecter<svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
 
       <p class="invite">Nouveau ici ? <a href="/inscription">Crée ton compte en 30 secondes</a></p>
-      <p class="aide">Mot de passe oublié ? Contacte ton interlocuteur Publio.</p>
+      <p class="aide">La récupération du mot de passe est en préparation.</p>
     </form>
   </main>
 </div>

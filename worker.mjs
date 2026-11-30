@@ -49,5 +49,7 @@ export default {async fetch(req,env){
   if(path.startsWith('/api/'))return j({ok:false,erreur:'Accès privé requis.'},401);
   const target=new URL('/acces-prive',u);if(['/inscription','/connexion-client','/app','/espace'].includes(path))target.searchParams.set('next',path);return Response.redirect(target,302);
  }
- return app.fetch(req,env);
+ const response=await app.fetch(req,env);
+ const headers=new Headers(response.headers);headers.set('Cache-Control','no-store');headers.set('X-Frame-Options','DENY');headers.set('Referrer-Policy','no-referrer');headers.set('X-Content-Type-Options','nosniff');headers.set('X-Robots-Tag','noindex, nofollow');
+ return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
 }};
